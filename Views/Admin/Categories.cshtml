@@ -1,0 +1,35 @@
+@model List<Category>
+@{ ViewData["Title"] = "Categories"; }
+
+<h1>Categories</h1>
+
+<form asp-action="SaveCategory" method="post" class="inline-form">
+    <input name="Name" class="form-control" placeholder="New category name" aria-label="New category name" required maxlength="50" />
+    <button class="btn btn-primary">Add category</button>
+</form>
+
+<div class="table-responsive panel">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Name</th><th class="num">Products</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var category in Model)
+            {
+                <tr>
+                    <td>
+                        <form asp-action="SaveCategory" method="post" class="quantity-form">
+                            <input type="hidden" name="Id" value="@category.Id" />
+                            <input name="Name" value="@category.Name" class="form-control name-input" aria-label="Category name" required maxlength="50" />
+                            <button class="btn btn-outline-primary">Rename</button>
+                        </form>
+                    </td>
+                    <td class="num">@category.Products.Count</td>
+                    <td class="num">
+                        <form asp-action="DeleteCategory" asp-route-id="@category.Id" method="post">
+                            <button class="btn btn-link text-danger" aria-label="Delete @category.Name">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

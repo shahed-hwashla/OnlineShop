@@ -1,0 +1,28 @@
+@model Order
+@{ ViewData["Title"] = $"Order #{Model.Id}"; }
+
+<a asp-action="Orders">Orders</a>
+<h1>Order #@Model.Id</h1>
+<p>
+    <a asp-action="Customer" asp-route-id="@Model.UserId">@Model.User!.FullName</a>,
+    @Model.CreatedAt.ToLocalTime().ToString("MMMM d, yyyy 'at' HH:mm")
+</p>
+
+@if (Model.Status == OrderStatus.Cancelled)
+{
+    <p class="alert alert-danger">The customer cancelled this order. Its status cannot be changed.</p>
+}
+else
+{
+    <form asp-action="UpdateOrderStatus" asp-route-id="@Model.Id" method="post" class="inline-form">
+        <select name="status" class="form-select" aria-label="Order status">
+            @foreach (var status in OrderStatusRules.AdminChoices)
+            {
+                <option value="@status" selected="@(status == Model.Status)">@status</option>
+            }
+        </select>
+        <button class="btn btn-primary">Update status</button>
+    </form>
+}
+
+<partial name="_OrderDetails" />

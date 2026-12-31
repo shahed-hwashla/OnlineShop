@@ -1,0 +1,31 @@
+@model List<Order>
+@{ ViewData["Title"] = "My orders"; }
+
+<h1>My orders</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="panel empty">
+        <h2>No orders yet</h2>
+        <a class="btn btn-primary" asp-controller="Product" asp-action="Index">Browse products</a>
+    </div>
+    return;
+}
+
+<div class="table-responsive panel">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Order</th><th>Date</th><th>Products</th><th>Status</th><th class="num">Total</th></tr></thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@order.Id">#@order.Id</a></td>
+                    <td>@order.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                    <td>@string.Join(", ", order.Items.Select(i => $"{i.ProductName} x{i.Quantity}"))</td>
+                    <td><span class="status status-@order.Status">@order.Status</span></td>
+                    <td class="num">@order.Total.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

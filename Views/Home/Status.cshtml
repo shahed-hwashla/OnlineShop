@@ -1,0 +1,13 @@
+@model int
+@{ ViewData["Title"] = Model == 404 ? "Page not found" : "Request not completed"; }
+@if (Model == 404)
+{
+    <h1>We could not find this page</h1>
+    <p>The product or order may have been removed, or the address is wrong.</p>
+}
+else
+{
+    <h1>This request could not be completed</h1>
+    <p>Go back, refresh the page and try again. (Error @Model)</p>
+}
+<a class="btn btn-primary" asp-controller="Product" asp-action="Index">Browse products</a>

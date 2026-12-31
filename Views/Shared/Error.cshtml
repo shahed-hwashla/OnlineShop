@@ -1,0 +1,8 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Error"; }
+<h1>Something went wrong</h1>
+<p>Your last action was not completed. Go back and try again.</p>
+@if (Model.ShowRequestId)
+{
+    <p class="text-muted">Request ID: @Model.RequestId</p>
+}

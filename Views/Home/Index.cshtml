@@ -1,0 +1,43 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Electronics shop"; }
+
+<section class="hero">
+    <div>
+        <h1>Electronics for study, work and free time</h1>
+        <p><strong>@Model.ProductCount products</strong> in @Model.Categories.Count categories. Not sure what fits? Ask the assistant.</p>
+        <form asp-controller="Product" asp-action="Index" method="get" class="hero-search" role="search">
+            <input class="form-control form-control-lg" name="search" placeholder="Search by name, category or feature" aria-label="Search products" />
+            <button class="btn btn-accent btn-lg">Search</button>
+        </form>
+    </div>
+</section>
+
+<nav class="category-links" aria-label="Categories">
+    @foreach (var category in Model.Categories)
+    {
+        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a>
+    }
+</nav>
+
+@if (Model.Discounted.Count > 0)
+{
+    <section>
+        <h2>Deals that end soon</h2>
+        <div class="product-grid">
+            @foreach (var product in Model.Discounted)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    </section>
+}
+
+<section>
+    <h2>Most popular</h2>
+    <div class="product-grid">
+        @foreach (var product in Model.Popular)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    </div>
+</section>

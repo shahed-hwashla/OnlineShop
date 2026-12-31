@@ -1,0 +1,18 @@
+@model Order
+@{ ViewData["Title"] = $"Order #{Model.Id}"; }
+
+<a asp-action="Index">My orders</a>
+<h1>Order #@Model.Id</h1>
+<p>
+    <span class="status status-@Model.Status">@Model.Status</span>
+    Placed on @Model.CreatedAt.ToLocalTime().ToString("MMMM d, yyyy 'at' HH:mm")
+</p>
+<partial name="_OrderDetails" />
+
+@if (OrderStatusRules.CanCustomerCancel(Model.Status))
+{
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="inline-form"
+          onsubmit="return confirm('Cancel this order? The products go back to stock.');">
+        <button class="btn btn-danger">Cancel order</button>
+    </form>
+}

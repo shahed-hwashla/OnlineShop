@@ -1,0 +1,21 @@
+@model User
+@{ ViewData["Title"] = Model.FullName; }
+
+<a asp-action="Customers">Customers</a>
+<h1>@Model.FullName</h1>
+<p>@Model.Email</p>
+
+<h2>Order history</h2>
+@if (Model.Orders.Count == 0)
+{
+    <p>This customer has not ordered yet.</p>
+}
+@foreach (var order in Model.Orders)
+{
+    <h3 class="order-heading">
+        <a asp-action="Order" asp-route-id="@order.Id">Order #@order.Id</a>
+        <span class="status status-@order.Status">@order.Status</span>
+        <small>@order.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</small>
+    </h3>
+    <partial name="_OrderDetails" model="order" />
+}

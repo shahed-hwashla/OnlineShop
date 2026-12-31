@@ -1,0 +1,77 @@
+@model ProductFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add product" : "Edit product";
+}
+
+<a asp-action="Index">Products</a>
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" method="post" enctype="multipart/form-data" class="panel product-form">
+    <input type="hidden" asp-for="Id" />
+
+    <div>
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+
+        <label asp-for="CategoryId"></label>
+        <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
+            <option value="">Choose a category</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+
+        <label asp-for="Specifications"></label>
+        <textarea asp-for="Specifications" class="form-control" rows="7" placeholder="RAM: 16 GB" aria-describedby="spec-help"></textarea>
+        <small id="spec-help">One per line, as "Name: value". The AI assistant answers from this text.</small>
+        <span asp-validation-for="Specifications" class="text-danger d-block"></span>
+    </div>
+
+    <div>
+        <label asp-for="Price">Price ($)</label>
+        <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+
+        @if (isNew)
+        {
+            <label asp-for="StockQuantity"></label>
+            <input asp-for="StockQuantity" class="form-control" type="number" min="0" />
+            <span asp-validation-for="StockQuantity" class="text-danger"></span>
+        }
+
+        <fieldset>
+            <legend>Discount (optional, up to @ProductFormViewModel.MaxDiscountDays days)</legend>
+            <label asp-for="DiscountPrice">Discounted price ($)</label>
+            <input asp-for="DiscountPrice" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="DiscountPrice" class="text-danger"></span>
+
+            <label asp-for="DiscountStart"></label>
+            <input asp-for="DiscountStart" class="form-control" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="DiscountStart" class="text-danger"></span>
+
+            <label asp-for="DiscountEnd"></label>
+            <input asp-for="DiscountEnd" class="form-control" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="DiscountEnd" class="text-danger"></span>
+        </fieldset>
+
+        <label asp-for="Image"></label>
+        @if (Model.ImageUrl != "")
+        {
+            <img src="@Model.ImageUrl" alt="Current image" class="form-image" />
+        }
+        <input asp-for="Image" class="form-control" type="file" accept="image/jpeg,image/png,image/webp" />
+        <small>JPG, PNG or WEBP, up to 2 MB.</small>
+        <span asp-validation-for="Image" class="text-danger d-block"></span>
+    </div>
+
+    <div class="form-buttons">
+        <button class="btn btn-primary">Save product</button>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

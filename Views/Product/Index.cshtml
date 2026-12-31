@@ -1,0 +1,66 @@
+@model CatalogViewModel
+@{ ViewData["Title"] = "Products"; }
+
+<h1>Products</h1>
+
+<div class="catalog">
+    <form method="get" asp-action="Index" class="filters panel">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <label asp-for="Search">Name, category or keyword</label>
+        <input asp-for="Search" class="form-control" type="search" />
+
+        <label asp-for="CategoryId">Category</label>
+        <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
+            <option value="">All categories</option>
+        </select>
+
+        <div class="price-range">
+            <div>
+                <label asp-for="MinPrice">Min $</label>
+                <input asp-for="MinPrice" class="form-control" type="number" min="0" step="0.01" />
+            </div>
+            <div>
+                <label asp-for="MaxPrice">Max $</label>
+                <input asp-for="MaxPrice" class="form-control" type="number" min="0" step="0.01" />
+            </div>
+        </div>
+
+        <label class="form-check">
+            <input class="form-check-input" type="checkbox" name="InStockOnly" value="true" checked="@Model.InStockOnly" /> In stock only
+        </label>
+        <label class="form-check">
+            <input class="form-check-input" type="checkbox" name="DiscountedOnly" value="true" checked="@Model.DiscountedOnly" /> Discounted only
+        </label>
+
+        <label asp-for="Sort">Sort by</label>
+        <select asp-for="Sort" class="form-select">
+            <option value="popular">Most popular</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+        </select>
+
+        <button class="btn btn-primary w-100 mt-3">Show products</button>
+        <a asp-action="Index" class="btn btn-link w-100">Clear filters</a>
+    </form>
+
+    <section aria-label="Results">
+        @if (Model.Products.Count == 0)
+        {
+            <div class="panel empty">
+                <h2>No products match</h2>
+                <p>Try fewer words, a wider price range, or clear the filters.</p>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products")</p>
+            <div class="product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </section>
+</div>

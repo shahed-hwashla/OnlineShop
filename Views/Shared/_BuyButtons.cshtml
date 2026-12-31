@@ -1,0 +1,18 @@
+@model Product
+@* Add to Cart + Buy Now, or "Out of Stock" *@
+@if (Model.StockQuantity == 0)
+{
+    <p class="out-of-stock">Out of Stock</p>
+}
+else if (!User.IsAdmin())
+{
+    <div class="buy-buttons">
+        <form asp-controller="Cart" asp-action="Add" method="post">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <input type="hidden" name="quantity" value="1" />
+            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+            <button class="btn btn-primary">Add to Cart</button>
+        </form>
+        <a class="btn btn-outline-primary" asp-controller="Checkout" asp-action="Index" asp-route-productId="@Model.Id">Buy Now</a>
+    </div>
+}

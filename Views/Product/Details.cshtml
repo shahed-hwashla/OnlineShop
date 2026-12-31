@@ -1,0 +1,33 @@
+@model Product
+@{ ViewData["Title"] = Model.Name; }
+
+<div class="product-page">
+    <img src="@Model.ImageUrl" alt="@Model.Name" />
+
+    <div>
+        <a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category!.Name</a>
+        <h1>@Model.Name</h1>
+        <p class="price-large"><partial name="_Price" /></p>
+        @if (Model.IsDiscountActive)
+        {
+            <p>Discount ends on @Model.DiscountEnd!.Value.ToLocalTime().ToString("MMMM d, HH:mm").</p>
+        }
+        <p>@Model.Description</p>
+
+        @if (Model.StockQuantity > 0)
+        {
+            <p class="in-stock">@Model.StockQuantity in stock</p>
+        }
+        <partial name="_BuyButtons" />
+
+        <h2>Specifications</h2>
+        <table class="table">
+            @foreach (var (name, value) in Model.GetSpecifications())
+            {
+                <tr><th scope="row">@name</th><td>@value</td></tr>
+            }
+        </table>
+    </div>
+</div>
+
+<partial name="_Reviews" model="(OnlineShop.ViewModels.ProductReviews)ViewBag.Reviews" />

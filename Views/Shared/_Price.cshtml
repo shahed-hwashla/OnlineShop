@@ -1,0 +1,10 @@
+@model Product
+@if (Model.IsDiscountActive)
+{
+    <span class="price price-sale">@Model.CurrentPrice.ToString("C")</span>
+    <del class="price-old"><span class="visually-hidden">Original price </span>@Model.Price.ToString("C")</del>
+}
+else
+{
+    <span class="price">@Model.Price.ToString("C")</span>
+}

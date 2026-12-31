@@ -1,0 +1,82 @@
+@model CartViewModel
+@{ ViewData["Title"] = "Cart"; }
+
+<h1>Your cart</h1>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="panel empty">
+        <h2>Your cart is empty</h2>
+        <a class="btn btn-primary" asp-controller="Product" asp-action="Index">Browse products</a>
+    </div>
+    return;
+}
+
+<div class="table-responsive panel">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr><th>Product</th><th>Quantity</th><th class="num">Unit price</th><th class="num">Discount per unit</th><th class="num">Total</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                var product = item.Product!;
+                <tr>
+                    <td>
+                        <div class="cart-product">
+                            <img src="@product.ImageUrl" alt="" />
+                            <div>
+                                @product.Name
+                                @if (!product.IsVisible)
+                                {
+                                    <div class="text-danger">No longer sold. Remove it to continue.</div>
+                                }
+                                else if (product.StockQuantity == 0)
+                                {
+                                    <div class="text-danger">Out of stock. Remove it to continue.</div>
+                                }
+                                else if (product.StockQuantity < item.Quantity)
+                                {
+                                    <div class="text-danger">Only @product.StockQuantity left. Lower the quantity.</div>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <form asp-action="ChangeQuantity" method="post" class="quantity-form">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control" aria-label="Quantity of @product.Name" />
+                            <button class="btn btn-outline-primary">Update</button>
+                        </form>
+                    </td>
+                    <td class="num">@product.Price.ToString("C")</td>
+                    <td class="num">@(product.IsDiscountActive ? "-" + (product.Price - product.CurrentPrice).ToString("C") : "None")</td>
+                    <td class="num">@((product.CurrentPrice * item.Quantity).ToString("C"))</td>
+                    <td class="num">
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <button class="btn btn-link text-danger" aria-label="Remove @product.Name">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="cart-summary">
+    @if (Model.Saved > 0)
+    {
+        <p>You save @Model.Saved.ToString("C")</p>
+    }
+    <p class="total">Total: @Model.Total.ToString("C")</p>
+
+    @if (Model.HasProblem)
+    {
+        <p class="text-danger">Fix the products marked in red before checkout.</p>
+    }
+    else
+    {
+        <a class="btn btn-primary btn-lg" asp-controller="Checkout" asp-action="Index">Checkout</a>
+    }
+</div>

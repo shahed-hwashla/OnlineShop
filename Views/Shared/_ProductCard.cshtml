@@ -1,0 +1,17 @@
+@model Product
+<article class="product-card">
+    <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" class="product-link">
+        <img src="@Model.ImageUrl" alt="" loading="lazy" />
+        <h3>@Model.Name</h3>
+    </a>
+    @if (Model.Category != null)
+    {
+        <p class="product-category">@Model.Category.Name</p>
+    }
+    <p class="mb-1"><partial name="_Price" /></p>
+    @if (Model.StockQuantity > 0)
+    {
+        <p class="in-stock">@(Model.StockQuantity <= 3 ? $"Only {Model.StockQuantity} left" : "In stock")</p>
+    }
+    <partial name="_BuyButtons" />
+</article>

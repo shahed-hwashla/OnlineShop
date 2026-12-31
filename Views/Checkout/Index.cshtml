@@ -1,0 +1,60 @@
+@model PaymentViewModel
+@{ ViewData["Title"] = "Checkout"; }
+
+<h1>Checkout</h1>
+
+<div class="checkout">
+    <section class="panel">
+        <h2>Your products</h2>
+        <table class="table">
+            <thead><tr><th>Product</th><th class="num">Quantity</th><th class="num">Total</th></tr></thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td>
+                            @line.Product.Name
+                            <div><partial name="_Price" model="line.Product" /></div>
+                        </td>
+                        <td class="num">@line.Quantity</td>
+                        <td class="num">@line.LineTotal.ToString("C")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><th colspan="2">Final total</th><th class="num total">@Model.Total.ToString("C")</th></tr></tfoot>
+        </table>
+    </section>
+
+    <section class="panel">
+        <h2>Payment</h2>
+
+        <form asp-action="Confirm" method="post" id="payment-form" autocomplete="off">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="CheckoutId" />
+
+            <label asp-for="CardholderName">Cardholder name</label>
+            <input asp-for="CardholderName" class="form-control" />
+            <span asp-validation-for="CardholderName" class="text-danger"></span>
+
+            @* Card values are never sent back to the page *@
+            <label for="CardNumber">Card number</label>
+            <input id="CardNumber" name="CardNumber" class="form-control" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" />
+            <span asp-validation-for="CardNumber" class="text-danger"></span>
+
+            <div class="price-range">
+                <div>
+                    <label asp-for="Expiry">Expiry (MM/YY)</label>
+                    <input asp-for="Expiry" class="form-control" maxlength="5" placeholder="12/30" />
+                    <span asp-validation-for="Expiry" class="text-danger"></span>
+                </div>
+                <div>
+                    <label for="SecurityCode">Security code</label>
+                    <input id="SecurityCode" name="SecurityCode" class="form-control" inputmode="numeric" maxlength="3" placeholder="123" />
+                    <span asp-validation-for="SecurityCode" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100 mt-3">Confirm Payment</button>
+        </form>
+    </section>
+</div>

@@ -1,0 +1,21 @@
+@model List<CustomerRow>
+@{ ViewData["Title"] = "Customers"; }
+
+<h1>Customers</h1>
+
+<div class="table-responsive panel">
+    <table class="table mb-0">
+        <thead><tr><th>Name</th><th>Email</th><th>Registered</th><th class="num">Orders</th></tr></thead>
+        <tbody>
+            @foreach (var customer in Model)
+            {
+                <tr>
+                    <td><a asp-action="Customer" asp-route-id="@customer.Id">@customer.FullName</a></td>
+                    <td>@customer.Email</td>
+                    <td>@customer.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                    <td class="num">@customer.OrderCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,55 @@
+@model AdminHomeViewModel
+@{ ViewData["Title"] = "Overview"; }
+
+<h1>Overview</h1>
+
+<div class="stats">
+    <a asp-controller="AdminProduct" asp-action="Index"><strong>@Model.ProductCount</strong> products in the shop</a>
+    <a asp-action="Orders"><strong>@Model.OpenOrderCount</strong> orders not delivered yet</a>
+    <a asp-action="Customers"><strong>@Model.CustomerCount</strong> registered customers</a>
+</div>
+
+<div class="checkout">
+    <section class="panel">
+        <h2>Low stock</h2>
+        @if (Model.LowStock.Count == 0)
+        {
+            <p>Every product has enough stock.</p>
+        }
+        <table class="table">
+            @foreach (var product in Model.LowStock)
+            {
+                <tr>
+                    <td><a asp-controller="AdminProduct" asp-action="Index" asp-fragment="product-@product.Id">@product.Name</a></td>
+                    <td class="num">@(product.StockQuantity == 0 ? "Out of stock" : product.StockQuantity + " left")</td>
+                </tr>
+            }
+        </table>
+    </section>
+
+    <section class="panel">
+        <h2>Latest orders</h2>
+        <table class="table">
+            @foreach (var order in Model.RecentOrders)
+            {
+                <tr>
+                    <td><a asp-action="Order" asp-route-id="@order.Id">#@order.Id</a> @order.User!.FullName</td>
+                    <td><span class="status status-@order.Status">@order.Status</span></td>
+                    <td class="num">@order.Total.ToString("C")</td>
+                </tr>
+            }
+        </table>
+    </section>
+</div>
+
+<section class="panel mt-4">
+    <h2>AI failure demonstration</h2>
+    <p>
+        @(Model.AiFailureIsOn
+            ? "On: AI requests go to an address that does not exist, so the chat shows an error. The rest of the shop works."
+            : "Off: the assistant works normally.")
+    </p>
+    <form asp-action="ToggleAiFailure" method="post">
+        <button class="btn btn-outline-primary">@(Model.AiFailureIsOn ? "Stop the failure" : "Simulate an AI failure")</button>
+    </form>
+</section>

@@ -37,7 +37,8 @@ namespace OnlineShop.Services
 
             quantity: only for "add". A whole number.
             specifications: only for "info". The names of the specifications the customer asked about.
-            Use the exact name from the catalog when it exists. Otherwise use the customer's own short term.
+            Use the exact name from the catalog when it exists. Otherwise use the customer's own short term in English,
+            such as "Touchscreen". Never replace it with a different specification (a question about touch is not about "Screen").
 
             message: one or two short, friendly sentences in the language of the customer, explaining the choice.
             Do not write prices, stock quantities or specification values: the shop shows them from its database.
@@ -77,7 +78,15 @@ namespace OnlineShop.Services
                 .Append(new AiMessage("user", question))
                 .ToList();
 
-            var answer = ParseAnswer(await _ai.AskAsync(Instructions + DescribeCatalog(catalog) + DescribePurchases(purchases), messages));
+            // The language of the last message decides, even if the earlier messages were in another language
+            var languageRule = ChatText.Language(question) switch
+            {
+                "he" => "\n\nWrite \"message\" in Hebrew.",
+                "ar" => "\n\nWrite \"message\" in Arabic.",
+                _ => "\n\nWrite \"message\" in English."
+            };
+
+            var answer = ParseAnswer(await _ai.AskAsync(Instructions + DescribeCatalog(catalog) + DescribePurchases(purchases) + languageRule, messages));
 
             return await BuildResponseAsync(question, history, answer);
         }
